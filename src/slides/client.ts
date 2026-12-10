@@ -335,7 +335,8 @@ export class SlidesClient {
         return null;
     }
 
-    private async batchUpdate(presentationId: string, requests: any[]) {
+    /** Raw presentations.batchUpdate: any Slides API request (tables, replaceAllText, createShape, updateTableCellProperties...). Atomic: all or nothing. */
+    async batchUpdate(presentationId: string, requests: any[]) {
         return await this.request(`${SLIDES_BASE}/${enc(presentationId)}:batchUpdate`, {
             method: 'POST',
             body: { requests },

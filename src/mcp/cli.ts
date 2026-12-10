@@ -94,6 +94,7 @@ Tools:
 - post_slides_apply_master: apply a master layout to a slide.
 - post_slides_duplicate: duplicate an existing slide.
 - post_slides_delete: delete a slide.
+- post_slides_batch: raw atomic presentations.batchUpdate (tables, cell text, column widths, fills, replaceAllText). Use for anything the helpers lack; never fall back to browser clicks or Apps Script for slide edits.
 
 Best practices:
 - Service accounts only see files explicitly shared with them (or in shared folders they can access).

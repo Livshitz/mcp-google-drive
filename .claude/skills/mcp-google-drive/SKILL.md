@@ -37,7 +37,7 @@ Align implementations with README tool names so docs stay true:
 
 - **Drive**: `get_drive_search`, `get_drive_file`, `get_drive_export`, `get_drive_permissions`.
 - **Sheets**: `get_values`, `get_meta`, `post_append`, `post_update`, `post_batch_update`, `post_clear`, `post_sheets_add`, `post_batch`, `post_cell_comment` (anchored comment ON a cell), `post_headers_ensure`, `get_rows_last`, `get_rows_find`, `get_cache`.
-- **Slides**: `post_slides_create`, `get_slides_get`, `get_slides_content`, `get_slides_thumbnail`, `post_slides_add_slide`, `post_slides_set_text`, `post_slides_insert_text_box`, `post_slides_insert_image`, `post_slides_set_background`, `post_slides_set_speaker_notes`, `post_slides_format_text`, `get_slides_masters`, `post_slides_apply_master`, `post_slides_duplicate`, `post_slides_delete`.
+- **Slides**: `post_slides_create`, `get_slides_get`, `get_slides_content`, `get_slides_thumbnail`, `post_slides_add_slide`, `post_slides_set_text`, `post_slides_insert_text_box`, `post_slides_insert_image`, `post_slides_set_background`, `post_slides_set_speaker_notes`, `post_slides_format_text`, `get_slides_masters`, `post_slides_apply_master`, `post_slides_duplicate`, `post_slides_delete`, `post_slides_batch` (raw atomic batchUpdate: table cell text, column widths, fills, replaceAllText; the route for any edit the helpers lack).
 
 ## Best practices
 
@@ -51,3 +51,10 @@ Align implementations with README tool names so docs stay true:
 - Service accounts **do not** see personal Drive unless files are shared or domain delegation is configured.
 - Large responses: rely on **`file`** + preview contract; avoid pushing full API bodies through MCP message text alone.
 - Changing redirect URI: align `GOOGLE_REDIRECT_URI` with Google Cloud OAuth client (default callback port documented in README).
+
+## Editing someone's deck (Slides playbook)
+1. Identity first: a 403 / "no permission" means wrong identity, not "no API". For a Workspace user's own file, run with domain-wide delegation: `GOOGLE_AUTH_MODE=service_account GOOGLE_IMPERSONATE_EMAIL=<user@domain>`; confirm `capabilities.canEdit` via get_drive_file.
+2. Read: `get_slides_get` for objectIds (slides, tables, shapes); copy the style of a sibling slide with `post_slides_duplicate`.
+3. Write: one `post_slides_batch` call (atomic: nothing half-applied). Table cell text = `deleteText` + `insertText` with `cellLocation`; widths = `updateTableColumnProperties`; fills = `updateTableCellProperties`.
+4. Verify: `get_slides_thumbnail` and look at the image.
+Browser clicks and Apps Script on canvas editors are the last resort: they half-apply and leave broken slides.

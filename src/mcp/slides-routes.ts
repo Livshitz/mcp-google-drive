@@ -150,7 +150,22 @@ export function registerSlidesRoutes(rw: RouterWrapper, client: SlidesClient, fi
         return fileCache.write('slides_delete', `${body.presentationId}_${body.slideId}`, data);
     });
 
+    rw.router.post('/slides/batch', async (req: IRequest) => {
+        const body = await req.json();
+        const requests = required(body.requests, 'requests');
+        if (!Array.isArray(requests) || !requests.length) throw new Error('requests must be a non-empty array');
+        const data = await client.batchUpdate(required(body.presentationId, 'presentationId'), requests);
+        return fileCache.write('slides_batch', body.presentationId, data);
+    });
+
     // MCP tool descriptions
+    rw.describeMCP('/slides/batch', 'POST', {
+        description: 'Run raw Slides API presentations.batchUpdate requests in one atomic call: any edit the helpers lack (table cell text via deleteText+insertText with cellLocation, insertTableRows/Columns, updateTableColumnProperties widths, updateTableCellProperties fills, replaceAllText, createShape, updatePageElementTransform, duplicateObject). Read the deck first with get_slides_get for objectIds; verify after with get_slides_thumbnail.',
+        params: {
+            body: { description: 'Object with presentationId and requests (array of Slides API Request objects, see developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request).' },
+        },
+    });
+
     rw.describeMCP('/slides/create', 'POST', {
         description: 'Create a new Google Slides presentation. Returns presentationId and edit URL.',
         params: {
