@@ -73,6 +73,11 @@ export class DocsClient {
         return await this.request(`${DOCS_BASE}/${encodeURIComponent(documentId)}`);
     }
 
+    /** Raw atomic documents.batchUpdate: any edit the helpers lack. */
+    async batchUpdate(documentId: string, requests: any[]) {
+        return await this.request(`${DOCS_BASE}/${encodeURIComponent(documentId)}:batchUpdate`, { method: 'POST', body: { requests } });
+    }
+
     /** Comments pinned to text (Docs API insertComment), all in one atomic batch; fails loudly unless ALL_SAVED. */
     async insertComments(options: InsertDocCommentsOptions) {
         if (!options.comments?.length) throw Object.assign(new Error('comments is required'), { status: 400 });
@@ -81,7 +86,7 @@ export class DocsClient {
         const requests = options.comments.map((c, i) => ({
             insertComment: { content: c.content, range: ranges[i], ...(c.assigneeEmailAddress && { assigneeEmailAddress: c.assigneeEmailAddress }) },
         }));
-        const data = await this.request(`${DOCS_BASE}/${encodeURIComponent(options.documentId)}:batchUpdate`, { method: 'POST', body: { requests } });
+        const data = await this.batchUpdate(options.documentId, requests);
         // A comment save can fail while the batch still returns 200 (Google: commentUpdateState).
         if (data?.commentUpdateState !== 'ALL_SAVED') throw Object.assign(new Error(`insertComment not saved: commentUpdateState=${data?.commentUpdateState}`), { details: data });
         return {

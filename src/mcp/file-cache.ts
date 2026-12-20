@@ -21,7 +21,7 @@ export class FileCache {
             ...(Array.isArray(data) && { count: data.length }),
             ...(data && typeof data === 'object' && !Array.isArray(data) && { childCount: Object.keys(data).length }),
             sizeBytes: json.length,
-            preview: this.preview(data),
+            ...this.previewOf(data),
         };
     }
 
@@ -39,8 +39,15 @@ export class FileCache {
             ...(Array.isArray(data) && { count: data.length }),
             ...(data && typeof data === 'object' && !Array.isArray(data) && { childCount: Object.keys(data).length }),
             sizeBytes: json.length,
-            preview: this.preview(data),
+            ...this.previewOf(data),
         };
+    }
+
+    /** A cut preview says so: a 2-row sample once got summed as if it were the whole sheet. */
+    private previewOf(data: any) {
+        const preview = this.preview(data);
+        const cut = JSON.stringify(preview) !== JSON.stringify(data);
+        return { preview, ...(cut && { previewTruncated: 'The preview is only a sample (first 2 items of each list). Read `file` for the full data before answering from it.' }) };
     }
 
     private preview(data: any): any {

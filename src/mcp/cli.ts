@@ -83,6 +83,7 @@ Tools:
 - post_doc_comment: pin comments to quoted text in a Doc (Docs API insertComment); never post_drive_comments for Docs.
 - get_rows_last: read back the last N rows from a range for dedupe checks.
 - get_rows_find: find exact row matches by header name or column index.
+- get_doc_get / post_doc_batch: read the structure of, and edit, an existing Doc (raw documents.batchUpdate).
 - get_cache: re-open metadata and capped preview for a cached result file.
 - post_slides_create: create a new Google Slides presentation.
 - get_slides_get: get presentation metadata and slide IDs.

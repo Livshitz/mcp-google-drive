@@ -28,6 +28,33 @@ export function registerDocsRoutes(rw: RouterWrapper, client: DocsClient, fileCa
         return fileCache.write('doc_comment', documentId, data);
     });
 
+    rw.router.get('/doc/get', async (req: IRequest) => {
+        const documentId = required(req.query.documentId as string, 'documentId');
+        return fileCache.write('doc_get', documentId, await client.getDocument(documentId));
+    });
+
+    rw.router.post('/doc/batch', async (req: IRequest) => {
+        guardWrite();
+        const body = await req.json();
+        const documentId = required(body.documentId, 'documentId');
+        const requests = typeof body.requests === 'string' ? JSON.parse(body.requests) : body.requests;
+        if (!Array.isArray(requests) || !requests.length) throw Object.assign(new Error('requests must be a non-empty array'), { status: 400 });
+        return fileCache.write('doc_batch', documentId, await client.batchUpdate(documentId, requests));
+    });
+
+    rw.describeMCP('/doc/get', 'GET', {
+        description: 'Get a Google Doc as Docs API JSON (body.content with startIndex/endIndex of every paragraph and table cell). Read it before post_doc_batch to find the indexes; for plain reading use get_drive_export.',
+        params: { documentId: { description: 'Google Doc id.' } },
+    });
+
+    rw.describeMCP('/doc/batch', 'POST', {
+        description: 'Edit an EXISTING Google Doc: raw Docs API documents.batchUpdate requests in one atomic call (insertText, insertTable, deleteContentRange, replaceAllText, updateTextStyle, updateParagraphStyle, createParagraphBullets…). Runs as this server identity, so never hand-write a script with other credentials. Get indexes from get_doc_get; fill table cells from the last to the first (each insert shifts the later indexes), then re-read to verify.',
+        params: {
+            documentId: { description: 'Google Doc id.' },
+            requests: { type: 'array', description: 'Array of Docs API Request objects (developers.google.com/workspace/docs/api/reference/rest/v1/documents/request).' },
+        },
+    });
+
     rw.describeMCP('/doc/create', 'POST', {
         description: 'Create a formatted Google Doc from HTML (Drive import: h1-h6 become headings, ul/ol lists, b/i/a/table kept). Returns documentId + url. Owner = the calling identity (share it afterwards).',
         params: {
