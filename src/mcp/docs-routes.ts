@@ -21,7 +21,9 @@ export function registerDocsRoutes(rw: RouterWrapper, client: DocsClient, fileCa
         guardWrite();
         const body = await req.json();
         const documentId = required(body.documentId, 'documentId');
-        const comments = body.comments || (body.content ? [body] : undefined);
+        // Some MCP clients send an array param as a JSON string.
+        const raw = typeof body.comments === 'string' ? JSON.parse(body.comments) : body.comments;
+        const comments = raw || (body.content ? [body] : undefined);
         const data = await client.insertComments({ documentId, comments });
         return fileCache.write('doc_comment', documentId, data);
     });
@@ -39,7 +41,7 @@ export function registerDocsRoutes(rw: RouterWrapper, client: DocsClient, fileCa
         description: 'Pin comments to text in a Google Doc (Docs API insertComment; shows on the highlighted text like a human comment). Use this, not post_drive_comments, for Docs (those land as "Original content deleted"). Body: { documentId, comments:[{ content, quote | startIndex+endIndex, occurrence?, assigneeEmailAddress? }] } or a single { documentId, content, quote }. One atomic batch; fails loudly if a quote is missing or Google does not report commentUpdateState=ALL_SAVED. Result lists each commentId + the exact quoted text.',
         params: {
             documentId: { description: 'Google Doc id.' },
-            comments: { description: 'Array of { content, quote (exact doc text to highlight) or startIndex+endIndex, occurrence (1-based, when quote repeats), assigneeEmailAddress? }.' },
+            comments: { type: 'array', description: 'Array of { content, quote (exact doc text to highlight) or startIndex+endIndex, occurrence (1-based, when quote repeats), assigneeEmailAddress? }.' },
             content: { description: 'Single-comment shorthand: comment text.' },
             quote: { description: 'Single-comment shorthand: exact text to pin to.' },
         },
