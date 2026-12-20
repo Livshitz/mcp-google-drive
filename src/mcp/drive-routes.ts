@@ -128,7 +128,7 @@ export function registerDriveRoutes(rw: RouterWrapper, client: DriveClient, file
     });
 
     rw.describeMCP('/drive/comments', 'POST', {
-        description: 'Create a file-level Drive comment. In Docs/Sheets/Slides it lands UNANCHORED; for a comment ON a Sheets cell use post_cell_comment instead. The result `limits` names the anchored route per editor and which +email mentions Google registered. Requires the https://www.googleapis.com/auth/drive scope.',
+        description: 'Create a file-level Drive comment. In Docs/Sheets/Slides it lands UNANCHORED; to pin it use post_cell_comment (Sheets), post_doc_comment (Docs) or post_slides_comment (Slides). The result `limits` names the anchored route per editor and which +email mentions Google registered. Requires the https://www.googleapis.com/auth/drive scope.',
         params: {
             fileId: { description: 'Google Drive file ID.' },
             content: { description: 'Comment body (plain text).' },

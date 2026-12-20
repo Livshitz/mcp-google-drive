@@ -10,11 +10,11 @@ const EDITOR = /^application\/vnd\.google-apps\.(document|spreadsheet|presentati
 // A mention starts the text or follows a char that cannot be in an email local part, so `a+b@c.com` is not `+b@c.com`.
 const MENTION = /(?<![\w.+%-])[@+]([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
 
-/** Per editor: the anchored route. Docs: API route verified 2026-08-20 by the Circles agent identity, no tool here yet. Slides: not verified. */
+/** Per editor: the anchored route (each verified live: Sheets, Docs, Slides insertComment). */
 const ANCHORED_ROUTE: Record<string, string> = {
     spreadsheet: 'To put it ON a cell use post_cell_comment (Sheets API insertComment, verified).',
-    document: 'To anchor it to text, Google documents Docs API documents.batchUpdate insertComment {content, range:{startIndex,endIndex}, assigneeEmailAddress?} (route verified 2026-08-20 by the Circles agent identity; this MCP has no tool for it yet).',
-    presentation: 'No anchored Slides comment route is verified here.',
+    document: 'To pin it to text use post_doc_comment (Docs API documents.batchUpdate insertComment, verified).',
+    presentation: 'To pin it to a slide element use post_slides_comment (Slides API insertComment, verified).',
 };
 
 export function describeCommentLimits(mimeType: string | undefined, content: string, comment: any) {

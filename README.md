@@ -142,6 +142,9 @@ The repo includes `.cursor/mcp.json`:
 - `get_drive_comments` - list comment threads (replies, resolved state, quoted text).
 - `post_drive_comments` - create a file-level comment (unanchored in Docs/Sheets/Slides); the result `limits` names the anchored route per editor and which `+email` mentions Google registered.
 - `post_cell_comment` - anchored comment ON a Sheets cell (`cell: Sheet1!B2`, optional `assigneeEmailAddress`), via Sheets API `insertComment`.
+- `post_doc_create` - create a formatted Google Doc from HTML (Drive import: headings, lists, bold, tables).
+- `post_doc_comment` - pin comments to quoted text in a Doc (`comments: [{ content, quote }]`), via Docs API `insertComment`; one atomic batch, fails unless `ALL_SAVED`.
+- `post_slides_comment` - pin a comment to a slide element (`objectId`), via Slides API `insertComment`.
 - `post_drive_comments_reply` - reply to a thread, and/or `action: resolve | reopen` it.
 
 Examples:

@@ -70,3 +70,20 @@ describe('SheetsClient.insertCellComment', () => {
         await expect(client.insertCellComment({ spreadsheetId: 's', cell: 'A1', content: 'x' })).rejects.toThrow('ALL_FAILED_UNKNOWN_REASON');
     });
 });
+
+describe('Docs quote → range', () => {
+    const { indexDocText, resolveRange } = require('../src/docs/client.ts');
+    const doc = { body: { content: [
+        { paragraph: { elements: [{ startIndex: 1, textRun: { content: 'Hello world\n' } }] } },
+        { table: { tableRows: [{ tableCells: [{ content: [{ paragraph: { elements: [{ startIndex: 20, textRun: { content: 'world cell\n' } }] } }] }] }] } },
+    ] } };
+    const idx = indexDocText(doc);
+    it('maps the first and nth match, including inside tables', () => {
+        expect(resolveRange(idx, { content: 'c', quote: 'world' })).toEqual({ startIndex: 7, endIndex: 12 });
+        expect(resolveRange(idx, { content: 'c', quote: 'world', occurrence: 2 })).toEqual({ startIndex: 20, endIndex: 25 });
+    });
+    it('throws on a missing quote; passes explicit indices through', () => {
+        expect(() => resolveRange(idx, { content: 'c', quote: 'nope' })).toThrow('quote not found');
+        expect(resolveRange(idx, { content: 'c', startIndex: 2, endIndex: 4 })).toEqual({ startIndex: 2, endIndex: 4 });
+    });
+});

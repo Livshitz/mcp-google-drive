@@ -150,6 +150,13 @@ export function registerSlidesRoutes(rw: RouterWrapper, client: SlidesClient, fi
         return fileCache.write('slides_delete', `${body.presentationId}_${body.slideId}`, data);
     });
 
+    rw.router.post('/slides/comment', async (req: IRequest) => {
+        const body = await req.json();
+        const presentationId = required(body.presentationId, 'presentationId');
+        const data = await client.insertComment({ presentationId, objectId: required(body.objectId, 'objectId'), content: required(body.content, 'content'), assigneeEmailAddress: body.assigneeEmailAddress });
+        return fileCache.write('slides_comment', presentationId, data);
+    });
+
     rw.router.post('/slides/batch', async (req: IRequest) => {
         const body = await req.json();
         const requests = required(body.requests, 'requests');
@@ -159,6 +166,16 @@ export function registerSlidesRoutes(rw: RouterWrapper, client: SlidesClient, fi
     });
 
     // MCP tool descriptions
+    rw.describeMCP('/slides/comment', 'POST', {
+        description: 'Pin a comment to a Slides element (shape, text box, image, table) via Slides API insertComment; shows on the element like a human comment. Use this, not post_drive_comments, for Slides. Get objectIds from get_slides_content/get_slides_get. Fails loudly unless commentUpdateState=ALL_SAVED.',
+        params: {
+            presentationId: { description: 'Presentation id.' },
+            objectId: { description: 'Page element objectId to pin to.' },
+            content: { description: 'Comment text.' },
+            assigneeEmailAddress: { description: 'Optional assignee email.' },
+        },
+    });
+
     rw.describeMCP('/slides/batch', 'POST', {
         description: 'Run raw Slides API presentations.batchUpdate requests in one atomic call: any edit the helpers lack (table cell text via deleteText+insertText with cellLocation, insertTableRows/Columns, updateTableColumnProperties widths, updateTableCellProperties fills, replaceAllText, createShape, updatePageElementTransform, duplicateObject). Read the deck first with get_slides_get for objectIds; verify after with get_slides_thumbnail.',
         params: {

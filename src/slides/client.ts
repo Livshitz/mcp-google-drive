@@ -336,6 +336,14 @@ export class SlidesClient {
     }
 
     /** Raw presentations.batchUpdate: any Slides API request (tables, replaceAllText, createShape, updateTableCellProperties...). Atomic: all or nothing. */
+    /** A comment pinned to a shape/image/table (Slides API insertComment); fails loudly unless ALL_SAVED. */
+    async insertComment(options: { presentationId: string; objectId: string; content: string; assigneeEmailAddress?: string }) {
+        const insertComment = { content: options.content, objectId: options.objectId, ...(options.assigneeEmailAddress && { assigneeEmailAddress: options.assigneeEmailAddress }) };
+        const data = await this.batchUpdate(options.presentationId, [{ insertComment }]);
+        if (data?.commentUpdateState !== 'ALL_SAVED') throw Object.assign(new Error(`insertComment not saved: commentUpdateState=${data?.commentUpdateState}`), { details: data });
+        return { commentId: data.replies?.[0]?.insertComment?.commentThread?.commentId, objectId: options.objectId, commentUpdateState: data.commentUpdateState };
+    }
+
     async batchUpdate(presentationId: string, requests: any[]) {
         return await this.request(`${SLIDES_BASE}/${enc(presentationId)}:batchUpdate`, {
             method: 'POST',

@@ -1,6 +1,8 @@
 export { getAccessToken, createOAuthToken } from './auth/index.ts';
 export { loadConfig } from './config.ts';
 export type { AuthMode, Config } from './config.ts';
+export { DocsClient, indexDocText, resolveRange } from './docs/client.ts';
+export type { CreateDocOptions, DocComment, InsertDocCommentsOptions } from './docs/client.ts';
 export { DriveClient } from './drive/client.ts';
 export type { ExportFileOptions, GetFileOptions, SearchFilesOptions } from './drive/types.ts';
 export { SheetsClient } from './sheets/client.ts';

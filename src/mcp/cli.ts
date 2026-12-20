@@ -7,9 +7,11 @@ import { authContext } from '../auth/context.ts';
 import { createOAuthToken, getAccessToken } from '../auth/index.ts';
 import type { AuthMode } from '../config.ts';
 import { loadConfig } from '../config.ts';
+import { DocsClient } from '../docs/client.ts';
 import { DriveClient } from '../drive/client.ts';
 import { SheetsClient } from '../sheets/client.ts';
 import { SlidesClient } from '../slides/client.ts';
+import { registerDocsRoutes } from './docs-routes.ts';
 import { registerDriveRoutes } from './drive-routes.ts';
 import { FileCache } from './file-cache.ts';
 import { registerMcpRoutes } from './routes.ts';
@@ -39,6 +41,7 @@ const rw = RouterWrapper.getNew('/api');
 registerDriveRoutes(rw, driveClient, fileCache, cfg);
 registerMcpRoutes(rw, sheetsClient, fileCache, cfg);
 registerSlidesRoutes(rw, slidesClient, fileCache);
+registerDocsRoutes(rw, new DocsClient(tokenProvider), fileCache, cfg);
 
 const pkgVersion = (JSON.parse(readFileSync(resolve(repoRoot, 'package.json'), 'utf-8')) as {
     version: string;
@@ -51,7 +54,7 @@ const validAuthModes = new Set(['service_account', 'oauth']);
 const mcp = rw.asMCP({
     name: 'mcp-google-drive',
     version: pkgVersion,
-    instructions: `You are connected to Google Drive, Google Sheets, and Google Slides APIs.
+    instructions: `You are connected to Google Drive, Google Docs, Google Sheets, and Google Slides APIs.
 ${cfg.readOnly ? 'Write operations are DISABLED (MCP_READONLY=true).' : 'Write operations are enabled (set MCP_READONLY=true to make this server read-only).'}
 ${cfg.spreadsheetId ? `Default spreadsheetId: ${cfg.spreadsheetId}.` : 'No default spreadsheetId is configured; pass spreadsheetId to each tool.'}
 Auth mode: ${cfg.authMode}.${hasBothAuthMethods ? '\nDual-auth enabled: pass auth="oauth" to access files shared with the OAuth user, or auth="service_account" (default) for service account access. Omit auth to use the default.' : ''}
@@ -76,6 +79,8 @@ Tools:
 - post_batch: run raw structural spreadsheets.batchUpdate requests.
 - post_headers_ensure: create or validate first-row headers.
 - post_cell_comment: anchored comment ON a Sheets cell (Drive comments land unanchored in Sheets).
+- post_doc_create: create a formatted Google Doc from HTML (headings, lists, bold, tables).
+- post_doc_comment: pin comments to quoted text in a Doc (Docs API insertComment); never post_drive_comments for Docs.
 - get_rows_last: read back the last N rows from a range for dedupe checks.
 - get_rows_find: find exact row matches by header name or column index.
 - get_cache: re-open metadata and capped preview for a cached result file.
@@ -94,6 +99,7 @@ Tools:
 - post_slides_apply_master: apply a master layout to a slide.
 - post_slides_duplicate: duplicate an existing slide.
 - post_slides_delete: delete a slide.
+- post_slides_comment: pin a comment to a slide element (Slides API insertComment).
 - post_slides_batch: raw atomic presentations.batchUpdate (tables, cell text, column widths, fills, replaceAllText). Use for anything the helpers lack; never fall back to browser clicks or Apps Script for slide edits.
 
 Best practices:
